@@ -9,6 +9,8 @@ from nltk.corpus import stopwords
 
 from sklearn.feature_extraction.text import CountVectorizer
 
+from sklearn.metrics import classification_report 
+
 
 ## downloading the stop words
 nltk.download('stopwords')
@@ -34,10 +36,27 @@ yelp_df_5 = yelp_review_df[ yelp_review_df['stars'] == 5 ]
 yelp_df_1_5 = pd.concat([yelp_df_1 , yelp_df_5])
 
 
-
-
-
 # cleaning and transforming the data to numbers using countvectorizer 
 
 vectorizer = CountVectorizer( analyzer = clean_message)
 yelp_countvectorizer = vectorizer.fit_transform(yelp_df_1_5['text'])
+
+
+# splitting the data to training ans testing
+from sklearn.model_selection import train_test_split
+
+X = yelp_countvectorizer
+y = yelp_df_1_5['stars'].values
+X_train , X_test, y_train, y_test = train_test_split(X, y, test_size = 0.2)
+
+# training the model
+from sklearn.naive_bayes import MultinomialNB
+
+NB_model = MultinomialNB()
+NB_model.fit(X_train , y_train)
+
+## evaluating the model on the test data
+y_test_predicted = NB_model.predict(X_test)
+
+### printing the report of how the model learn 
+print(classification_report(y_test, y_test_predicted))
